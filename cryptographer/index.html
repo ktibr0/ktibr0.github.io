@@ -6,12 +6,18 @@
   <meta name="theme-color" content="#f5f0e8">
   <title>Криптограмма</title>
   <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="../library/navigation.css">
+  <script defer src="../library/navigation.js"></script>
 </head>
 <body>
   <div id="level-screen" role="dialog" aria-modal="true" aria-labelledby="level-title">
     <div class="level-box">
+      <nav class="game-nav" aria-label="Навигация по игре">
+        <a href="../#cryptographer" tabindex="0">← В Игротеку</a>
+        <button type="button" aria-controls="game-rules" aria-haspopup="dialog">Правила</button>
+      </nav>
       <h1 class="level-title" id="level-title">Криптограмма</h1>
-      <p class="level-subtitle">Расшифруй мудрую цитату.<br>Одинаковое число — одинаковая буква. Выбери клетку и нажми букву.</p>
+      <p class="level-subtitle">Расшифруйте фразу или цитату.<br>Одно число — одна буква.</p>
       <p id="loading-state" role="status">Загружаем цитаты…</p>
       <div class="level-cards">
         <button class="level-card easy" data-level="easy"><span class="level-icon" aria-hidden="true">🌿</span><span class="level-info"><span class="level-name">Легко</span><span class="level-desc">Частые буквы уже открыты</span></span></button>
@@ -22,9 +28,14 @@
     </div>
   </div>
   <div id="source-error" class="source-error hidden" role="alert">
+    <a href="../#cryptographer">← В Игротеку</a>
     <p id="source-error-text">Не удалось загрузить цитаты.</p><button class="btn" id="retry-btn" type="button">Повторить</button>
   </div>
   <header>
+    <nav class="game-nav" aria-label="Навигация по игре">
+      <a href="../#cryptographer" tabindex="0">← В Игротеку</a>
+      <button type="button" aria-controls="game-rules" aria-haspopup="dialog">Правила</button>
+    </nav>
     <div class="title">Криптограмма</div>
     <div class="lives" id="lives" aria-label="Осталось жизней"></div>
   </header>
@@ -38,8 +49,33 @@
   <section id="keyboard" aria-label="Клавиатура">
     <div class="kb-row" id="kb-row-1"></div><div class="kb-row" id="kb-row-2"></div><div class="kb-row" id="kb-row-3"></div>
   </section>
-  <div class="overlay" id="win-overlay" role="dialog" aria-modal="true" aria-labelledby="win-title"><div class="overlay-box"><div class="stars">🌟🌟🌟</div><h2 class="overlay-title" id="win-title">Молодец!</h2><p class="overlay-quote" id="win-quote"></p><p class="overlay-author" id="win-author"></p><button class="btn restart-btn">Играть снова</button></div></div>
-  <div class="overlay" id="lose-overlay" role="dialog" aria-modal="true" aria-labelledby="lose-title"><div class="overlay-box"><div class="stars">💔</div><h2 class="overlay-title" id="lose-title">Ошибок слишком много</h2><p class="overlay-quote" id="lose-quote"></p><p class="overlay-author" id="lose-author"></p><button class="btn restart-btn">Попробовать снова</button></div></div>
+  <div class="overlay" id="win-overlay" role="dialog" aria-modal="true" aria-labelledby="win-title">
+    <div class="overlay-box">
+      <div class="stars">🌟🌟🌟</div>
+      <h2 class="overlay-title" id="win-title">Молодец!</h2>
+      <p class="overlay-quote" id="win-quote"></p>
+      <p class="overlay-author" id="win-author"></p>
+      <button class="btn restart-btn">Играть снова</button>
+      <a class="result-back" href="../#cryptographer" tabindex="0">← В Игротеку</a>
+    </div>
+  </div>
+  <div class="overlay" id="lose-overlay" role="dialog" aria-modal="true" aria-labelledby="lose-title">
+    <div class="overlay-box">
+      <div class="stars">💔</div>
+      <h2 class="overlay-title" id="lose-title">Ошибок слишком много</h2>
+      <p class="overlay-quote" id="lose-quote"></p>
+      <p class="overlay-author" id="lose-author"></p>
+      <button class="btn restart-btn">Попробовать снова</button>
+      <a class="result-back" href="../#cryptographer" tabindex="0">← В Игротеку</a>
+    </div>
+  </div>
+  <dialog class="game-rules" id="game-rules" aria-labelledby="rules-title">
+    <h2 id="rules-title">Как разгадать фразу</h2>
+    <p>Одинаковые числа обозначают одну и ту же букву. Ищите знакомые короткие слова и повторяющиеся числа.</p>
+    <p>Выберите закрытую клетку и нажмите букву. Откроется только выбранная клетка. Серые буквы в этой фразе не встречаются.</p>
+    <p>Каждая ошибка стоит одного сердечка. Если сомневаетесь, нажмите «Подсказка», чтобы открыть выбранную клетку.</p>
+    <form method="dialog"><button>Закрыть</button></form>
+  </dialog>
   <script type="module" src="./app.js"></script>
 </body>
 </html>

@@ -1,0 +1,54 @@
+/* Compact touch controls for the three paper-coloured game shells. */
+.game-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  text-align: left;
+}
+
+.game-nav > *, .game-rules button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: 12px;
+  border: 1px solid #d6c6b1;
+  background: #fffaf3;
+  color: #69391f;
+  font: 600 1rem/1.2 system-ui, sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.game-nav > :hover, .game-rules button:hover { background: #f7e9d8; }
+.game-nav > :focus-visible, .game-rules button:focus-visible {
+  outline: 3px solid #1769aa;
+  outline-offset: 2px;
+}
+.game-rules {
+  box-sizing: border-box;
+  width: min(30rem, 100% - 24px);
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  margin: auto;
+  padding: clamp(18px, 4vw, 28px);
+  border: 1px solid #d6c6b1;
+  border-radius: 22px;
+  background: #fffaf3;
+  color: #322319;
+  text-align: left;
+  font: 1.05rem/1.5 system-ui, sans-serif;
+}
+.game-rules::backdrop { background: rgb(30 21 16 / 55%); }
+.game-rules h2 { margin: 0; color: #6a331c; font: bold 1.45rem/1.25 Georgia, serif; }
+.game-rules p { margin: .85em 0; }
+.game-rules form { display: flex; justify-content: flex-end; margin-top: 1.25em; }
+.game-rules button { padding-inline: 24px; color: white; background: #813d1e; border-color: transparent; }
+.game-rules button:hover { background: #612c15; }
+
+@media (max-width: 420px) {
+  .game-nav > * { font-size: .94rem; padding-inline: 8px; }
+}

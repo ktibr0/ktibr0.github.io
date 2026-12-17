@@ -8,13 +8,18 @@
     <title>Самплет — Игротека</title>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lora:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="../library/navigation.css" />
+    <script defer src="../library/navigation.js"></script>
     <script defer src="game.js"></script>
     <script defer src="generator.js"></script>
     <script defer src="app.js"></script>
   </head>
   <body>
     <header>
-      <a class="back" href="../">← В Игротеку</a>
+      <nav class="game-nav" aria-label="Навигация по игре">
+        <a href="../#sumplete" tabindex="0">← В Игротеку</a>
+        <button type="button" aria-controls="game-rules" aria-haspopup="dialog">Правила</button>
+      </nav>
       <h1>Самплет</h1>
       <p>Отмечайте числа, которые нужно убрать. Суммы справа, снизу и по главной диагонали должны совпасть с целями.</p>
     </header>
@@ -66,5 +71,12 @@
         <p class="notice hidden" id="generation-notice"></p>
       </aside>
     </main>
+    <dialog class="game-rules" id="game-rules" aria-labelledby="rules-title">
+      <h2 id="rules-title">Как подобрать суммы</h2>
+      <p>Уберите лишние числа, чтобы суммы в каждой строке, столбце и на золотой диагонали совпали с целями. Сверху показана текущая сумма, под ней — цель.</p>
+      <p>В режиме «Цикл» первое нажатие убирает число, второе оставляет его, третье снимает отметку. Числа без отметок входят в сумму.</p>
+      <p>Зелёные отметки можно менять. Если запутались, отмените ход или попросите подсказку.</p>
+      <form method="dialog"><button>Закрыть</button></form>
+    </dialog>
   </body>
 </html>

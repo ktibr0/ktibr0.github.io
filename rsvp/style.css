@@ -35,15 +35,7 @@ button { touch-action: manipulation; }
   flex-direction: column;
 }
 
-.back {
-  width: fit-content;
-  color: var(--ink-soft);
-  text-decoration: none;
-  font-size: .94rem;
-  padding: 8px 2px;
-}
-.back:hover { color: var(--accent-dark); }
-.back:focus-visible, button:focus-visible { outline: 3px solid #d18a55; outline-offset: 3px; }
+button:focus-visible { outline: 3px solid #d18a55; outline-offset: 3px; }
 
 .intro { text-align: center; padding: 8px 0 18px; }
 .eyebrow { margin: 0 0 4px; color: var(--accent); font-size: .76rem; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
@@ -113,15 +105,10 @@ button:disabled { opacity: .55; cursor: not-allowed; }
 .primary-button:hover { background: var(--accent-dark); }
 .secondary-button[hidden] { display: none; }
 
-.note { max-width: 760px; margin: 16px auto 0; padding: 0 8px; color: var(--ink-soft); text-align: center; }
-.note h2 { color: #49453d; font-size: 1rem; }
-.note p { margin: 5px 0 0; font-size: .88rem; line-height: 1.5; }
-
 @media (max-height: 680px) and (orientation: landscape) {
   .page { width: min(100% - 28px, 1200px); }
-  .back { padding: 2px; }
   .intro { padding: 0 0 8px; }
-  .eyebrow, .lead, .note { display: none; }
+  .eyebrow, .lead { display: none; }
   h1 { font-size: 1.7rem; }
   .game-card { padding: 10px 14px; }
   .game-heading { padding-bottom: 7px; }

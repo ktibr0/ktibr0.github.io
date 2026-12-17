@@ -41,8 +41,7 @@ h1 {
   margin: 0 0 5px;
 }
 header p { margin: 0 auto; max-width: 620px; color: var(--ink-light); line-height: 1.4; }
-.back { display: block; width: fit-content; color: var(--ink-light); font-size: .85rem; padding: 4px 0; margin-bottom: 2px; }
-.back:focus-visible { outline: 3px solid #1769aa; outline-offset: 3px; }
+header .game-nav { margin-bottom: 6px; }
 main {
   width: min(100%, 1100px);
   margin: 0 auto;

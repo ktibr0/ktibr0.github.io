@@ -7,16 +7,21 @@
   <meta name="description" content="Совместная игра RSVP — откройте игровое поле и следуйте подсказкам внутри игры.">
   <title>RSVP — Игротека</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="../library/navigation.css">
+  <script defer src="../library/navigation.js"></script>
   <script src="ruffle/ruffle.js"></script>
   <script src="app.js" defer></script>
 </head>
 <body>
   <main class="page">
-    <a class="back" href="../">← В игротеку</a>
+    <nav class="game-nav" aria-label="Навигация по игре">
+      <a href="../#rsvp" tabindex="0">← В Игротеку</a>
+      <button type="button" aria-controls="game-rules" aria-haspopup="dialog">Правила</button>
+    </nav>
     <header class="intro">
       <p class="eyebrow">Игра для двоих</p>
       <h1>RSVP</h1>
-      <p class="lead">Устройтесь рядом у одного экрана и начните игру касанием.</p>
+      <p class="lead">Сначала коснитесь карты, затем выберите место за столом.</p>
     </header>
 
     <section class="game-card" aria-label="Игра RSVP">
@@ -48,12 +53,13 @@
       </div>
     </section>
 
-    <aside class="note">
-      <h2>Как играть</h2>
+    <dialog class="game-rules" id="game-rules" aria-labelledby="rules-title">
+      <h2 id="rules-title">Как рассадить гостей</h2>
       <p>Коснитесь «Начать игру», затем ▶, если появится. На титульном экране выберите <span lang="en">CLICK TO PLAY</span>, затем <span lang="en">Play!</span>.</p>
       <p>Рассадите гостей так, чтобы цвета соседних карт совпадали и все гости были довольны. Два касания: сначала карта, затем место за столом. После первого касания дождитесь, когда карта поднимется.</p>
       <p>Стрелка <span lang="en">CLEAR / DEAL</span> меняет карты в руке; по правилам игры новая раздача стоит 5 очков. Знак «?» открывает инструкцию. Текст самой игры — на английском.</p>
-    </aside>
+      <form method="dialog"><button>Закрыть</button></form>
+    </dialog>
   </main>
 </body>
 </html>
