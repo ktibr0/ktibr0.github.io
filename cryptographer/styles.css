@@ -376,7 +376,8 @@
     gap: 14px;
     background: var(--bg);
   }
-  .level-card:active { transform: scale(0.97); }
+  .level-card:disabled { opacity: .6; cursor: wait; }
+  .level-card:enabled:active { transform: scale(0.97); }
 
   .level-card.easy   { border-color: #3a7d44; }
   .level-card.medium { border-color: var(--gold); }

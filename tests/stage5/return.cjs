@@ -71,8 +71,8 @@ async function returnToCard(page, base, slug, saveImage, paper = false) {
 }
 
 async function selectMedium(page) {
-  await page.getByRole('button', { name: /Средне/ }).click();
-  await page.locator('#hint-btn').waitFor();
+  await page.getByRole('button', { name: /Средне/ }).click({timeout:15000});
+  await page.locator('#puzzle button.cell').first().waitFor();
 }
 
 async function cryptogram(page) {
@@ -106,6 +106,21 @@ async function dialogChecks(page, saveImage, checkKeyboard) {
 }
 
 async function scenarios(run, base) {
+  if (!process.env.BASE_URL) await run('cryptographer-loading', async (page) => {
+    let release;
+    const loading = new Promise(resolve => { release = resolve; });
+    await page.route('**/cryptographer/app.js', async route => {
+      await loading;
+      await route.continue();
+    });
+    try {
+      await page.goto(base + '/cryptographer/', {waitUntil:'commit'});
+      await page.locator('#loading-state').waitFor();
+      assert.equal(await page.locator('[data-level]:disabled').count(), 3, 'no dead clicks before game startup');
+    } finally { release(); }
+    await selectMedium(page);
+  });
+
   await run('cryptographer-selection', async (page, image) => {
     await page.goto(base + '/');
     await card(page, 'cryptographer').click();
@@ -222,13 +237,16 @@ async function scenarios(run, base) {
     await run(slug, async (page, image) => {
       await page.goto(base + '/');
       await card(page, slug).click();
-      await page.locator('.site-nav').waitFor();
+      await page.waitForURL(base + '/papergames/' + slug + '.html');
+      await page.locator('html:not(.i18n-pending) .site-nav').waitFor();
       assert.equal(await page.getByRole('link', {name:'Правила', exact:true}).count(), 1, 'one complete rules link');
       await follow(page.getByRole('navigation').getByRole('link', { name: 'Правила', exact: true }), page,
         base + '/papergames/' + slug + '-rules.html');
+      await page.locator('html:not(.i18n-pending) .site-nav').waitFor();
       await image('rules');
       await follow(page.getByRole('navigation').getByRole('link', { name: 'К игре', exact: true }), page,
         base + '/papergames/' + slug + '.html');
+      await page.locator('html:not(.i18n-pending) .site-nav').waitFor();
       await returnToCard(page, base, slug, image, true);
     });
   }

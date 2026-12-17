@@ -141,6 +141,7 @@ async function runEngine(engine,url){
   try{
    await page.route('**/quotes.csv*',r=>r.fulfill({status:fail?503:200,contentType:'text/csv',body:fail?'Unavailable':fixture}));
    await page.goto(url);await page.locator('#source-error').waitFor({state:'visible'});assert(await page.getByRole('button',{name:'Повторить',exact:true}).isVisible());
+    assert.equal(await page.locator('[data-level]:disabled').count(),3,'levels remain disabled after CSV failure');
    fail=false;await page.getByRole('button',{name:'Повторить',exact:true}).click();await page.waitForFunction(()=>window.cryptographer?.getQuotes().length===3);await start(page);assert.equal((await state(page)).lives,3);assert.deepEqual(errors,[]);
   }finally{await context.close();}
  });

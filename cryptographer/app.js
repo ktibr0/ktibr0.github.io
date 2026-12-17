@@ -33,7 +33,10 @@ function restoreDeck() {
   } catch { return []; }
 }
 function clearAnimation() { if (animationTimer !== null) clearTimeout(animationTimer); animationTimer = null; locked = false; revealAnimationIds.clear(); }
-function setLoading(active) { document.querySelectorAll('[data-level]').forEach(button => { button.disabled = active; }); $('loading-state').classList.toggle('hidden', !active); }
+function setLoading(active) {
+  for (const button of document.querySelectorAll('[data-level]')) button.disabled = active || !quotes.length;
+  $('loading-state').classList.toggle('hidden', !active);
+}
 function levelScreenOpen() { return !$('level-screen').classList.contains('hidden'); }
 function setError(error) { setLoading(false); $('source-error-text').textContent = `Не удалось загрузить цитаты: ${error.message || error}`; $('source-error').classList.remove('hidden'); }
 function loadSource() {
