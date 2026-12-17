@@ -10,7 +10,7 @@ try { pw = require('playwright'); } catch {
   pw = createRequire(path.join(process.env.PLAYWRIGHT_MODULE_ROOT || 'C:/Users/alex_/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules', '_resolve.cjs'))('playwright');
 }
 const root = path.resolve(__dirname, '../..');
-const evidence = path.join(root, '_work/cryptographer');
+const evidence = path.join(root, '_work/quotes-refresh/acceptance');
 fs.mkdirSync(evidence, {recursive:true});
 const results = [];
 const mime = {'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.csv':'text/csv; charset=utf-8'};
@@ -43,8 +43,9 @@ async function runEngine(engine,url){
  await check(engine+' production CSV, Unicode, cipher and disabled absent letters',async()=>{
    const {context,page,errors}=await fresh(browser,url);
    try{
-    const quotes=await api(page,'getQuotes');assert.equal(quotes.length,710,'normalized unique baseline count');
+    const quotes=await api(page,'getQuotes');assert.equal(quotes.length,535,'curated release count');
     await start(page);const s=await state(page);assert.equal(s.lives,3);assert.equal(s.hintsLeft,3);
+    assert.equal((await page.locator('#author-strip').innerText()).trim(),s.author,'show credit once without a redundant prefix');
     const letters=s.tokens.filter(t=>t.type==='letter');const codes=new Map();const reverse=new Map();
     for(const t of letters){if(codes.has(t.char))assert.equal(codes.get(t.char),t.num);if(reverse.has(t.num))assert.equal(reverse.get(t.num),t.char);codes.set(t.char,t.num);reverse.set(t.num,t.char);}
     const alphabet='АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ';const missing=[...alphabet].find(c=>!codes.has(c));assert(missing,'fixture requires absent letter');
@@ -65,6 +66,46 @@ async function runEngine(engine,url){
   const {context,page}=await fresh(browser,url,{csv:fixture});try{
    const seen=[];await start(page);seen.push((await state(page)).quote);await start(page);seen.push((await state(page)).quote);await page.reload();await page.waitForFunction(()=>window.cryptographer&&window.cryptographer.getQuotes().length>0);await start(page);seen.push((await state(page)).quote);assert.equal(new Set(seen).size,3);
   }finally{await context.close();}
+ });
+ await check(engine+' existing deck gains new phrases once, keeping the active snapshot and excluding retired IDs',async()=>{
+   const updated=fixture.replace(/^gamma,[^\r\n]*\r?\n/m,'')+
+     'new-01,Новая строка,Автор,Тест\nnew-02,Вторая новинка,Автор,Тест\n';
+   const {context,page}=await fresh(browser,url,{csv:updated});
+   try {
+     await page.evaluate(()=>{
+       localStorage.clear();
+       localStorage.setItem('cryptographer.deck.v2',JSON.stringify(['alpha','retired']));
+     });
+     // Keep the shuffle reproducible. A premature refill would draw alpha twice.
+     await page.addInitScript(()=>{Math.random=()=>0.999999;});
+     await page.reload();
+     await page.waitForFunction(()=>window.cryptographer?.getQuotes().length>0);
+     assert.deepEqual((await api(page,'getQuotes')).map(q=>q.id),['alpha','beta','new-01','new-02']);
+     const ids=[];
+     for(let i=0;i<3;i++){
+       await start(page);const active=await state(page);ids.push(active.quoteId);
+       await page.reload();await page.waitForFunction(()=>window.cryptographer?.getState()?.tokens?.length);
+       assert.deepEqual(await state(page),active);
+     }
+     assert.deepEqual(ids.sort(),['alpha','new-01','new-02']);
+   }finally{await context.close();}
+ });
+ await check(engine+' catalog updates preserve an in-progress retired phrase and add unprefixed IDs',async()=>{
+   const {context,page}=await fresh(browser,url,{csv:fixture});
+   try {
+     await page.evaluate(()=>{Math.random=()=>0.999999;});
+     await start(page,'hard');
+     await api(page,'useHint');await settle(page);
+     const active=await state(page);
+     assert.equal(active.quoteId,'alpha');
+     const next=fixture.replace(/^alpha,[^\r\n]*\r?\n/m,'').replace('gamma,','delta,');
+     await page.route('**/quotes.csv*',r=>r.fulfill({contentType:'text/csv; charset=utf-8',body:next}));
+     await page.reload();await page.waitForFunction(()=>window.cryptographer?.getState()?.tokens?.length);
+     assert.deepEqual(await state(page),active);
+     const ids=[];
+     for(let i=0;i<2;i++){await start(page);ids.push((await state(page)).quoteId);}
+     assert.deepEqual(ids.sort(),['beta','delta']);
+   }finally{await context.close();}
  });
  await check(engine+' rapid hints and transition cannot overdraw or cross games',async()=>{
   const {context,page,errors}=await fresh(browser,url);try{

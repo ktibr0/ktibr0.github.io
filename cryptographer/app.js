@@ -2,7 +2,8 @@ import { loadQuotes } from './data.js';
 import { createGame, selectCell, guessLetter, revealHint, restoreGame, cloneGame, LETTERS } from './game.js';
 
 const SESSION_KEY = 'cryptographer.session.v2';
-const DECK_KEY = 'cryptographer.deck.v2';
+const DECK_KEY = 'cryptographer.deck.v3';
+const LEGACY_DECK_KEY = 'cryptographer.deck.v2';
 const KB_ROWS = ['ЙЦУКЕНГШЩЗХ', 'ФЫВАПРОЛДЖЭ', 'ЯЧСМИТЬЪБЮЁ'].map(row => [...row]);
 let quotes = [], state = null, deck = [], generation = 0, animationTimer = null, locked = false;
 const revealAnimationIds = new Set();
@@ -12,7 +13,25 @@ function safeGet(key) { try { return localStorage.getItem(key); } catch { return
 function safeSet(key, value) { try { localStorage.setItem(key, value); return true; } catch { return false; } }
 function safeRemove(key) { try { localStorage.removeItem(key); } catch {} }
 function saveState() { if (state) safeSet(SESSION_KEY, JSON.stringify(state)); }
-function persistDeck() { safeSet(DECK_KEY, JSON.stringify(deck)); }
+function persistDeck() {
+  safeSet(DECK_KEY, JSON.stringify({ catalog: quotes.map(q => q.id), remaining: deck }));
+}
+function restoreDeck() {
+  const ids = quotes.map(q => q.id);
+  try {
+    const saved = JSON.parse(safeGet(DECK_KEY) || 'null');
+    const remaining = saved ? saved.remaining : JSON.parse(safeGet(LEGACY_DECK_KEY) || '[]');
+    if (!Array.isArray(remaining) || !remaining.length) return [];
+    // The old format only stored unplayed IDs. All pre-refresh IDs were hexadecimal.
+    const catalog = saved ? saved.catalog : ids.filter(id => !id.startsWith('new-'));
+    if (!Array.isArray(catalog)) return [];
+    const known = new Set(catalog);
+    const current = new Set(ids);
+    const pending = [...new Set(remaining)].filter(id => current.has(id) && known.has(id));
+    const additions = ids.filter(id => !known.has(id));
+    return additions.length ? shuffle([...pending, ...additions]) : pending;
+  } catch { return []; }
+}
 function clearAnimation() { if (animationTimer !== null) clearTimeout(animationTimer); animationTimer = null; locked = false; revealAnimationIds.clear(); }
 function setLoading(active) { document.querySelectorAll('[data-level]').forEach(button => { button.disabled = active; }); $('loading-state').classList.toggle('hidden', !active); }
 function levelScreenOpen() { return !$('level-screen').classList.contains('hidden'); }
@@ -21,7 +40,7 @@ function loadSource() {
   setLoading(true); $('source-error').classList.add('hidden');
   return loadQuotes().then(rows => {
     quotes = rows; setLoading(false);
-    try { const parsed = JSON.parse(safeGet(DECK_KEY) || '[]'); deck = Array.isArray(parsed) ? parsed.filter(id => quotes.some(q => q.id === id)) : []; } catch { deck = []; }
+    deck = restoreDeck();
     persistDeck();
     const saved = safeGet(SESSION_KEY);
     if (saved) {

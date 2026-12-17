@@ -1,20 +1,20 @@
-# Cryptographer acceptance checks
+# Проверки Криптографа
 
-The supervising agent authored the test scenarios; Luna 6 medium implements the game and separately executes the tests. The supervisor reviews results, code and screenshots before publication.
+Основной агент отвечает за сценарии и ревью. Независимый запуск выполняется по актуальной схеме в `AGENTS.md`.
 
-From the repository root:
+Из корня репозитория
 
 ```text
 node tests/cryptographer/rules.cjs
 node tests/cryptographer/acceptance.cjs
 ```
 
-The first script uses Node built-ins and verifies the CSV migration against baseline Git commit `9fbe121`, CSV parsing, all 710 phrases across three difficulties, rules, and save validation. It requires that baseline commit in the local Git history.
+Проверки правил используют Node и коммиты `9fbe121` и `f24dfce` в локальном Git, а также исторический отчёт `docs/quotes-audit/index.html`. Для обновления каталога проверять 535 записей на трёх уровнях, CSV, стабильность прежних 375 ID, исключение 335 записей и добавление 160 новых. 710 — размер старой базы, а не текущего каталога.
 
-The browser script requires Playwright, creates a temporary localhost static server, runs Chromium and WebKit, and closes the server/browsers afterward. A normal Playwright installation works without custom paths. Optional environment variables: `PLAYWRIGHT_MODULE_ROOT`, `PLAYWRIGHT_CHROMIUM_EXECUTABLE`, `PLAYWRIGHT_WEBKIT_EXECUTABLE`, and `TEST_ENGINES=chromium,webkit`.
+Браузерный runner требует Playwright, поднимает временный HTTP-сервер и запускает Chromium и WebKit. Можно задать `PLAYWRIGHT_MODULE_ROOT`, `PLAYWRIGHT_CHROMIUM_EXECUTABLE`, `PLAYWRIGHT_WEBKIT_EXECUTABLE` и `TEST_ENGINES=chromium,webkit`.
 
-Results and screenshots are retained locally under `_work/cryptographer/` (ignored by Git). The browser suite includes real UI actions and handler-level race cases, unavailable/corrupt storage, CSV failure/retry and updates, saved phrase recovery, no-repeat selection, hidden-answer checks, and five viewport sizes in each engine. Fixtures override only the CSV request; the actual application HTML/CSS/JS is served unchanged.
+Важны реальные действия через интерфейс, ошибки и недоступность storage, загрузка CSV и retry, сохранение партии, отсутствие повторов, скрытые буквы и пять размеров экрана. Для обновления отдельно проверить перенос колоды v2→v3, новый состав каталога и продолжение старой партии по текстовому снимку. Fixtures подменяют только запрос CSV, страница игры остаётся настоящей.
 
-Screenshots must be reviewed manually. Numeric and DOM checks alone previously missed a WebKit 3D backface rendering defect; the final implementation uses explicit face visibility and never inserts unrevealed letters into card elements.
+Старые результаты и снимки находятся в `_work/cryptographer/`. Новые результаты сохранены в `_work/quotes-refresh/rules-results.json` и `_work/quotes-refresh/acceptance/`. Старые прогоны не подтверждают новое обновление. Текущий этап прошёл правила 13/13 и Chromium/WebKit 32/32, включая перенос v2→v3 и действующую партию с исключённой фразой.
 
-Browser engines and viewports do not certify a physical iPad or Android device. Manual acceptance should include screen rotation, browser zoom, Safari browser bars, and resuming on the actual device.
+Снимки просматриваются вручную. Числовые проверки ранее пропустили дефект WebKit с обратной стороной карточек. Закрытые карточки не должны содержать буквы ответа. Headless-проверки не заменяют физические iPad и Android, поворот экрана, zoom и панели Safari проверяются отдельно.
