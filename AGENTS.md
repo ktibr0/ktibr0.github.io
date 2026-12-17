@@ -28,11 +28,11 @@
 
 ## Git и публикация
 
-`origin` — GitHub `https://github.com/ktibr0/ktibr0.github.io.git` (Pages); `forgejo` — `ssh://git@192.168.1.127/ktibr/gamecenter.git`. Не заменять remotes и не менять upstream самовольно. Git/checkpoint-коммиты и сохранение в этом Forgejo уже разрешены пользователем. Публикация обновления игры в существующем Pages была разрешена в этом чате; не трактовать это как разрешение на удаление данных/веток, force-push или работы вне проекта.
+`origin` — GitHub `https://github.com/ktibr0/ktibr0.github.io.git` (Pages); `forgejo` — `ssh://git@192.168.1.127/ktibr/gamecenter.git`. Не заменять remotes и не менять upstream самовольно. Для этого проекта действует разрешение пользователя на Git/checkpoint-коммиты и обновление Forgejo и GitHub Pages после успешных профильных проверок без напоминаний и повторного подтверждения. Это не разрешает удаление данных/веток, force-push или работу вне проекта.
 
 SSH-ключ Forgejo: `C:/Users/alex_/.ssh/forgejo`; не читать/печатать/копировать/коммитить его. Использовать явный URL и `GIT_SSH_COMMAND='ssh -i C:/Users/alex_/.ssh/forgejo -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10'`. Перед push проверять точный remote через `git ls-remote`. Сверять удалённый SHA после push. Не пушить все ветки/теги без запроса.
 
-После каждого завершённого этапа с полезным результатом/артефактом и успешными проверками без напоминания фиксировать проверенный результат осмысленным коммитом и пушить в Forgejo `ktibr/gamecenter`, ветка `main`; после push сверять удалённый SHA с локальным HEAD. Это относится и к документальным этапам и не меняет правила публикации в GitHub.
+После каждого завершённого полезного этапа и успешных профильных проверок без напоминания и повторного подтверждения создавать осмысленный коммит. Пушить `main` сначала в `forgejo` (`ktibr/gamecenter`), затем в `origin` (`ktibr0/ktibr0.github.io`, GitHub Pages). Сверять SHA обоих удалённых `main` с локальным HEAD и успешное завершение Pages workflow для этого HEAD. Для игровых изменений проверять изменённые публичные файлы и опубликованную игру в Chromium + WebKit. Для чисто документального этапа достаточно проверок документации. Оба remotes также синхронизировать и проверять Pages workflow. Подробный порядок — `docs/TESTING-AND-RELEASE.md`.
 
 Перед commit/push: статус, remotes, последние коммиты, tracked/untracked, проверка `.env*`, приватных ключей, `*.pem`, `*.pfx`, `id_rsa*`, credential-файлов и staged diff. Не добавлять неотслеживаемый `jellybattle.zip`. Секреты не должны попадать в отчёты. Не делать «чистый статус» ценой удаления пользовательских файлов.
 
