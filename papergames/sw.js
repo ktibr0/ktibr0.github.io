@@ -1,5 +1,5 @@
 /* PaperGames mirror worker. Its registration scope is /papergames/ only. */
-const CACHE_NAME = 'papergames-mirror-20261031-v2';
+const CACHE_NAME = 'papergames-mirror-20261217-v3';
 const CACHE_PREFIX = 'papergames-mirror-';
 const PRECACHE_URLS = [
   '/papergames/index.html','/papergames/credits.html','/papergames/manifest.json','/papergames/sw.js','/papergames/sw-register.js',
@@ -24,7 +24,8 @@ self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
     try {
-      await cache.addAll(PRECACHE_URLS);
+      // Revalidate unchanged URLs when replacing a previously installed catalog.
+      await cache.addAll(PRECACHE_URLS.map(url => new Request(url, {cache: 'reload'})));
       const cached = await cache.keys();
       if (cached.length !== PRECACHE_URLS.length) throw new Error('Offline precache incomplete');
     } catch (error) {

@@ -1,4 +1,16 @@
 /* Integration-only cleanup for the selected solo puzzle and card games. */
+.site-nav a.site-nav-link {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 44px;
+  font-size: 1rem;
+}
+.site-nav a:focus-visible, .library-back:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+
 .settings-version-section,
 #settings-ai-pacing-group,
 #settings-random-start-group {

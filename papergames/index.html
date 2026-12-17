@@ -1,359 +1,73 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="manifest" href="manifest.json">
-  <title>Игротека</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10192d">
+<link rel="manifest" href="manifest.json">
 <link rel="stylesheet" href="../library/catalog.css">
-  <style>
-    :root {
-      --bg:        #1a1a2e;
-      --surface:   #16213e;
-      --card:      #0f3460;
-      --accent:    #f5a623;
-      --accent2:   #e94560;
-      --text:      #eaeaea;
-      --muted:     #8899aa;
-      --radius:    20px;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      font-family: 'Nunito', sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      padding: 0 0 60px;
-    }
-
-    /* ── HEADER ─────────────────────────────────── */
-    header {
-      text-align: center;
-      padding: 48px 24px 32px;
-      position: relative;
-    }
-    header::after {
-      content: '';
-      display: block;
-      width: 80px; height: 3px;
-      background: var(--accent);
-      margin: 20px auto 0;
-      border-radius: 2px;
-    }
-    .logo {
-      font-family: 'Fredoka One', cursive;
-      font-size: clamp(2.4rem, 8vw, 4rem);
-      color: var(--accent);
-      letter-spacing: 1px;
-      line-height: 1.1;
-    }
-    .logo span {
-      color: var(--accent2);
-    }
-    .subtitle {
-      margin-top: 10px;
-      font-size: clamp(1rem, 3vw, 1.2rem);
-      color: var(--muted);
-      font-weight: 600;
-    }
-
-    /* ── GRID ────────────────────────────────────── */
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-      gap: 24px;
-      max-width: 1000px;
-      margin: 0 auto;
-      padding: 0 20px;
-    }
-
-    /* ── CARD ────────────────────────────────────── */
-    .card {
-      background: var(--card);
-      border-radius: var(--radius);
-      overflow: hidden;
-      text-decoration: none;
-      color: inherit;
-      display: flex;
-      flex-direction: column;
-      position: relative;
-      border: 2px solid transparent;
-      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-      cursor: pointer;
-      -webkit-tap-highlight-color: transparent;
-      /* staggered fade-in */
-      opacity: 0;
-      animation: fadeUp 0.5s ease forwards;
-    }
-    .card:nth-child(1) { animation-delay: 0.1s; }
-    .card:nth-child(2) { animation-delay: 0.22s; }
-    .card:nth-child(3) { animation-delay: 0.34s; }
-    .card:nth-child(4) { animation-delay: 0.46s; }
-
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(20px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-
-    .card:hover, .card:focus-visible {
-      transform: translateY(-4px);
-      border-color: var(--accent);
-      box-shadow: 0 12px 40px rgba(245,166,35,0.2);
-      outline: none;
-    }
-    .card:active {
-      transform: translateY(-1px);
-    }
-
-    /* colour stripe top */
-    .card-stripe {
-      height: 6px;
-      width: 100%;
-    }
-
-    /* emoji / icon area */
-    .card-icon {
-      font-size: 4rem;
-      text-align: center;
-      padding: 28px 24px 16px;
-      line-height: 1;
-    }
-
-    .card-body {
-      padding: 0 24px 28px;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .card-title {
-      font-family: 'Fredoka One', cursive;
-      font-size: 1.6rem;
-      color: var(--text);
-    }
-    .card-desc {
-      font-size: 1rem;
-      color: var(--muted);
-      line-height: 1.5;
-      flex: 1;
-    }
-
-    .card-tag {
-      display: inline-block;
-      margin-top: 8px;
-      padding: 4px 12px;
-      border-radius: 100px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      background: rgba(255,255,255,0.07);
-      color: var(--muted);
-    }
-
-    .card-btn {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      margin: 16px 24px 24px;
-      padding: 14px 20px;
-      border-radius: 12px;
-      font-family: 'Fredoka One', cursive;
-      font-size: 1.1rem;
-      color: #1a1a2e;
-      background: var(--accent);
-      transition: background 0.15s;
-    }
-    .card:hover .card-btn {
-      background: #ffbb44;
-    }
-    .card-btn svg {
-      width: 18px; height: 18px;
-      fill: currentColor;
-      flex-shrink: 0;
-    }
-
-    /* colour variants */
-    .stripe-gold  { background: linear-gradient(90deg, #f5a623, #ffdd57); }
-    .stripe-red   { background: linear-gradient(90deg, #e94560, #ff6b6b); }
-    .stripe-teal  { background: linear-gradient(90deg, #00b4d8, #48cae4); }
-    .btn-red   { background: var(--accent2); }
-    .card:hover .btn-red  { background: #ff6b6b; }
-    .btn-teal  { background: #00b4d8; }
-    .card:hover .btn-teal { background: #48cae4; }
-
-    /* ── COMING SOON card ─────────────────────────── */
-    .card-soon {
-      border: 2px dashed rgba(255,255,255,0.1);
-      background: transparent;
-      justify-content: center;
-      align-items: center;
-      min-height: 220px;
-      padding: 32px;
-      gap: 12px;
-    }
-    .card-soon:hover {
-      border-color: rgba(245,166,35,0.4);
-      box-shadow: none;
-    }
-    .soon-icon { font-size: 2.5rem; }
-    .soon-text {
-      font-size: 1.1rem;
-      color: var(--muted);
-      text-align: center;
-      font-weight: 600;
-    }
-
-    /* ── FOOTER ──────────────────────────────────── */
-    footer {
-      text-align: center;
-      margin-top: 48px;
-      color: var(--muted);
-      font-size: 0.85rem;
-    }
-
-    /* ── RESPONSIVE ───────────────────────────────── */
-    @media (max-width: 400px) {
-      .grid { padding: 0 14px; gap: 16px; }
-      .card-icon { font-size: 3rem; padding: 22px 18px 12px; }
-      .card-title { font-size: 1.4rem; }
-    }
-  </style>
+<title>Игротека</title>
 </head>
 <body>
+<header>
+<h1><svg viewBox="0 0 36 36" aria-hidden="true"><rect x="1" y="2" width="15" height="15" rx="4" fill="#ffca66"/><circle cx="27" cy="9.5" r="7.5" fill="#ffa29d"/><path d="M8.5 19 17 34H0Z" fill="#70e1d3"/><rect x="20" y="20" width="14" height="14" rx="4" fill="#c2b2ff"/></svg>Игротека</h1>
+<details><summary tabindex="0"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Без интернета</summary>
+<aside class="library-offline">
+  <strong>Семь игр для планшета и телефона</strong>
+  <p>Судоку, Японский кроссворд, Какуро, Мосты, Небоскрёбы, Косынка и FreeCell можно сохранить вместе с правилами.</p>
+  <div class="offline-actions">
+    <button type="button" id="library-offline-save">Сохранить для игры без интернета</button>
+    <a href="/papergames/index.html" tabindex="0">Открыть сохранённую Игротеку</a>
+  </div>
+  <p id="library-offline-status" role="status" aria-live="polite" data-state="idle">Проверяем сохранённые игры…</p>
+  <p>Добавьте сохранённую Игротеку на главный экран. На Android выберите в меню браузера «На главный экран», на iPad — «Поделиться» → «На экран Домой».</p>
+  <p>ArcoMage HD сохраняется отдельно после полной загрузки. Без сети можно играть с компьютером.</p>
+</aside>
+</details>
+</header>
+<main class="grid">
 
-  <header>
-    <div class="logo">Игро<span>тека</span></div>
-    <p class="subtitle">Семейные игры прямо в браузере</p>
-  </header>
+<a class="card" href="../cryptographer/index.html" id="cryptographer" tabindex="0"><span class="title"><i aria-hidden="true"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="18" height="14" rx="3"/><path d="M9 10V8a5 5 0 0 1 10 0v2m-5 6v3"/><circle cx="14" cy="16" r="1"/></svg></i> Криптограф</span>
+<p>Расшифруйте фразу или цитату. Одно число — одна буква.</p></a>
 
-  <main class="grid">
+<a class="card" href="../arcomage-hd/" id="arcomage-hd" tabindex="0"><span class="title"><i aria-hidden="true"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h4v4h4V4h4v4h4V4h4v8l-3 3 1 9H6l1-9-3-3ZM7 15h14M12 24v-4a2 2 0 1 1 4 0v4"/></svg></i> ArcoMage HD</span>
+<p>Разыгрывайте карты, чтобы построить свою башню или разрушить чужую.</p></a>
 
-    <!-- 1. Криптограф -->
-    <a class="card" href="../cryptographer/index.html" tabindex="0">
-      <div class="card-stripe stripe-gold"></div>
-      <div class="card-icon">🔐</div>
-      <div class="card-body">
-        <div class="card-title">Криптограф</div>
-        <div class="card-desc">Разгадай зашифрованное стихотворение, заменяя буквы. Тренировка логики и внимания.</div>
-        <span class="card-tag">Слова · Логика</span>
-      </div>
-      <div class="card-btn">
-        <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-        Играть
-      </div>
-    </a>
+<a class="card" href="../rsvp/index.html" id="rsvp" tabindex="0"><span class="title"><i aria-hidden="true"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="14" r="6"/><path d="M2 4v6q2 3 4 0V4M4 4v20M25 24V4q-5 3-3 11h3"/></svg></i> RSVP Dinner</span>
+<p>Рассадите гостей так, чтобы цвета соседних карт совпадали.</p></a>
 
-    <!-- 2. ArcoMage HD -->
-    <a class="card" href="../arcomage-hd/" tabindex="0">
-      <div class="card-stripe stripe-red"></div>
-      <div class="card-icon">🏰</div>
-      <div class="card-body">
-        <div class="card-title">ArcoMage HD</div>
-        <div class="card-desc">Карточная дуэль магов — строй башню, управляй ресурсами, уничтожь крепость соперника.</div>
-        <span class="card-tag">Карты · Стратегия</span>
-      </div>
-      <div class="card-btn btn-red">
-        <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-        Играть
-      </div>
-    </a>
+<a class="card" href="../jellybattle/index.html" id="jellybattle" tabindex="0"><span class="title"><i aria-hidden="true">⚔️</i> Jelly Battle Keyboard</span>
+<p>Легендарная игра, в однопользовательском режиме, но работает!</p>
+<small>Казуальная · Классика <b>Играть</b></small></a>
 
-    <!-- 3. RSVP -->
-    <a class="card" href="../rsvp/index.html" tabindex="0">
-      <div class="card-stripe stripe-teal"></div>
-      <div class="card-icon">🍽️</div>
-      <div class="card-body">
-        <div class="card-title">RSVP Dinner</div>
-        <div class="card-desc">Организуй праздничный ужин — рассади гостей, угоди всем и не забудь ни о чём!</div>
-        <span class="card-tag">Казуальная · Классика</span>
-      </div>
-      <div class="card-btn btn-teal">
-        <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-        Играть
-      </div>
-    </a>
+<a class="card" href="../sumplete/index.html" id="sumplete" tabindex="0"><span class="title"><i aria-hidden="true"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h8M8 4v8M17 7h7M5 18l6 6m-6 0 6-6m6 1h7m-7 4h7"/></svg></i> Sumplete</span>
+<p>Уберите числа, чтобы сошлись суммы строк, столбцов и главной диагонали.</p></a>
 
-    <!-- 4. Jelly Battle -->
-    <a class="card" href="../jellybattle/index.html" tabindex="0">
-      <div class="card-stripe stripe-teal"></div>
-      <div class="card-icon">⚔️</div>
-      <div class="card-body">
-        <div class="card-title">Jelly Battle Keyboard</div>
-        <div class="card-desc">Легендарная игра, в однопользовательском режиме, но работает!</div>
-        <span class="card-tag">Казуальная · Классика</span>
-      </div>
-      <div class="card-btn btn-teal">
-        <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-        Играть
-      </div>
-    </a>
+<a class="card papergames-card" href="sudoku.html" id="sudoku" tabindex="0"><span class="title"><i aria-hidden="true"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="22" height="22" rx="3"/><path d="M3 10h22M3 18h22M10 3v22M18 3v22"/><path fill="currentColor" d="M11 11h6v6h-6z"/></svg></i> Судоку</span>
+<p>Заполните поле цифрами без повторов в строках, столбцах и квадратах.</p></a>
 
-    <!-- 5. Sumplete -->
-    <a class="card" href="../sumplete/index.html" tabindex="0">
-      <div class="card-stripe stripe-teal"></div>
-      <div class="card-icon">🧩</div>
-      <div class="card-body">
-        <div class="card-title">Sumplete</div>
-        <div class="card-desc">Головоломка по типу Судоку</div>
-        <span class="card-tag">Казуальная · Классика</span>
-      </div>
-      <div class="card-btn btn-teal">
-        <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-        Играть
-      </div>
-    </a>
+<a class="card papergames-card" href="nonogram.html" id="nonogram" tabindex="0"><span class="title"><i aria-hidden="true"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" fill="currentColor" d="M2 7h5V2h5v5h5V2h5v5h5v10h-5v5h-5v5h-5v-5H7v-5H2zm5 0v5h5V7z" fill-rule="evenodd"/></svg></i> Японский кроссворд</span>
+<p>Закрасьте клетки по подсказкам, чтобы открыть рисунок.</p></a>
 
-    <a class="card papergames-card" href="sudoku.html" tabindex="0">
-      <div class="card-stripe stripe-gold"></div><div class="card-icon">🔢</div>
-      <div class="card-body"><div class="card-title">Судоку</div><div class="card-desc">Заполни поле цифрами, чтобы они не повторялись в строках, столбцах и квадратах.</div><span class="card-tag">Числа · Логика</span></div>
-      <div class="card-btn"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Играть</div>
-    </a>
-    <a class="card papergames-card" href="nonogram.html" tabindex="0">
-      <div class="card-stripe stripe-teal"></div><div class="card-icon">▦</div>
-      <div class="card-body"><div class="card-title">Японский кроссворд</div><div class="card-desc">Закрась клетки по числам у строк и столбцов, чтобы открыть рисунок.</div><span class="card-tag">Числа · Рисунок</span></div>
-      <div class="card-btn btn-teal"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Играть</div>
-    </a>
-    <a class="card papergames-card" href="kakuro.html" tabindex="0">
-      <div class="card-stripe stripe-red"></div><div class="card-icon">➕</div>
-      <div class="card-body"><div class="card-title">Какуро</div><div class="card-desc">Подбери числа от 1 до 9 так, чтобы совпали суммы по горизонтали и вертикали.</div><span class="card-tag">Числа · Логика</span></div>
-      <div class="card-btn btn-red"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Играть</div>
-    </a>
-    <a class="card papergames-card" href="hashi.html" tabindex="0">
-      <div class="card-stripe stripe-gold"></div><div class="card-icon">🌉</div>
-      <div class="card-body"><div class="card-title">Мосты</div><div class="card-desc">Соедини острова мостами по числам и объедини их в одну сеть.</div><span class="card-tag">Числа · Логика</span></div>
-      <div class="card-btn"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Играть</div>
-    </a>
-    <a class="card papergames-card" href="skyscrapers.html" tabindex="0">
-      <div class="card-stripe stripe-teal"></div><div class="card-icon">🏙️</div>
-      <div class="card-body"><div class="card-title">Небоскрёбы</div><div class="card-desc">Расставь здания разной высоты: числа с краёв показывают, сколько видно.</div><span class="card-tag">Числа · Логика</span></div>
-      <div class="card-btn btn-teal"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Играть</div>
-    </a>
-    <a class="card papergames-card" href="klondike.html" tabindex="0">
-      <div class="card-stripe stripe-red"></div><div class="card-icon">🂡</div>
-      <div class="card-body"><div class="card-title">Косынка</div><div class="card-desc">Разложи пасьянс, чередуя цвета и собирая карты по мастям.</div><span class="card-tag">Карты · Пасьянс</span></div>
-      <div class="card-btn btn-red"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Играть</div>
-    </a>
-    <a class="card papergames-card" href="freecell.html" tabindex="0">
-      <div class="card-stripe stripe-gold"></div><div class="card-icon">🃏</div>
-      <div class="card-body"><div class="card-title">FreeCell</div><div class="card-desc">Разложи всю колоду по мастям, используя четыре свободные ячейки.</div><span class="card-tag">Карты · Пасьянс</span></div>
-      <div class="card-btn"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Играть</div>
-    </a>
+<a class="card papergames-card" href="kakuro.html" id="kakuro" tabindex="0"><span class="title"><i aria-hidden="true"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="22" height="22" rx="3"/><path d="M4 4l20 20M14 8h6m-3-3v6M7 20h6"/></svg></i> Какуро</span>
+<p>Составьте нужные суммы из цифр от 1 до 9 без повторов.</p></a>
 
-  </main>
+<a class="card papergames-card" href="hashi.html" id="hashi" tabindex="0"><span class="title"><i aria-hidden="true"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3.5"/><circle cx="22" cy="6" r="3.5"/><circle cx="6" cy="22" r="3.5"/><circle cx="22" cy="22" r="3.5"/><path d="M10 5h8M10 8h8M6 10v8M22 10v8M10 22h8"/></svg></i> Мосты</span>
+<p>Соедините острова. Числа задают количество мостов.</p></a>
 
-  <footer>
-    <p>Сделано с ❤️ для семьи · <a href="https://github.com/ktibr0/ktibr0.github.io" style="color:var(--muted)">GitHub</a></p>
-    <div class="papergames-credit">Игры PaperGames: © 2025 <a href="https://github.com/YourChaosChris">Christopher Müller</a> · <a href="https://github.com/YourChaosChris/PaperGames">исходный проект</a> · <a href="credits.html">автор и лицензии</a></div>
-    <div class="library-offline"><button type="button" id="library-offline-save">Сохранить для игры без интернета</button><p id="library-offline-status" data-state="idle" role="status" aria-live="polite">Офлайн-копия не проверена.</p><a href="/papergames/index.html">Открыть сохранённую Игротеку</a><small>Без сети работают семь игр PaperGames: Судоку, Нонограммы, Какуро, Мосты, Небоскрёбы, Косынка и FreeCell. Чтобы открыть их без сети, добавьте Игротеку на главный экран: Android — «На главный экран»; iPad — «Поделиться» → «На экран Домой».</small></div>
-  </footer>
+<a class="card papergames-card" href="skyscrapers.html" id="skyscrapers" tabindex="0"><span class="title"><i aria-hidden="true"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M2 24h24M4 24V12h6v12m0-14V4h8v20m0-15h6v15M14 8v1m0 4v1m0 4v1"/></svg></i> Небоскрёбы</span>
+<p>Числа с краёв показывают, сколько зданий должно быть видно.</p></a>
 
-  <script src="sw-register.js"></script>
-  <script src="../library/force-update.js"></script>
-  <script src="../library/offline.js"></script>
+<a class="card papergames-card" href="klondike.html" id="klondike" tabindex="0"><span class="title"><i aria-hidden="true"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="16" height="24" rx="3" transform="rotate(12 14 14)"/><path fill="currentColor" stroke="none" d="M13 19C3 9 13 8 14 12c4-5 11 2-1 7"/></svg></i> Косынка</span>
+<p>Чередуйте цвета карт и соберите масти от туза до короля.</p></a>
 
+<a class="card papergames-card" href="freecell.html" id="freecell" tabindex="0"><span class="title"><i aria-hidden="true"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="9" height="9" rx="2"/><rect x="16" y="3" width="9" height="9" rx="2"/><rect x="3" y="16" width="9" height="9" rx="2"/><path fill="currentColor" d="M20 15l4 5-4 5-4-5z"/></svg></i> FreeCell</span>
+<p>Соберите карты по мастям, используя четыре свободные ячейки.</p></a>
+</main>
+<footer><span>Сделано с ♥ для семьи · <a href="https://github.com/ktibr0/ktibr0.github.io" tabindex="0">GitHub</a></span>
+<span class="papergames-credit">PaperGames © 2025 <a href="https://github.com/YourChaosChris" tabindex="0">Christopher Müller</a> · <a href="https://github.com/YourChaosChris/PaperGames" tabindex="0">Исходный проект</a> · <a href="credits.html" tabindex="0">Лицензии</a></span></footer>
+<script src="sw-register.js"></script>
+<script src="../library/force-update.js"></script>
+<script src="../library/offline.js"></script>
 </body>
 </html>

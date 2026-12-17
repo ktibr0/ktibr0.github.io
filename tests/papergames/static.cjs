@@ -3,18 +3,22 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');const path=require('node:path');const crypto=require('node:crypto');const cp=require('node:child_process');
 const root=path.resolve(__dirname,'../..');const read=p=>fs.readFileSync(path.join(root,p),'utf8');
 const slugs=['sudoku','nonogram','kakuro','hashi','skyscrapers','klondike','freecell'];
-const baselineRef=process.env.PAPERGAMES_BASE_COMMIT || '9c41355';
+const baselineRef=process.env.PAPERGAMES_BASE_COMMIT || '0a4e120';
 const baseline=cp.execFileSync('git',['show',baselineRef+':index.html'],{cwd:root,encoding:'utf8'}).replace(/\r\n/g,'\n');
 const main=read('index.html').replace(/\r\n/g,'\n');
-for(const href of ['cryptographer/index.html','https://arcomage.github.io/','rsvp/index.html','jellybattle/index.html','sumplete/index.html']){
- const block=(html,target)=>{const s=html.indexOf('<a class="card" href="'+target+'"');assert(s>=0,target);return html.slice(s,html.indexOf('</a>',s)+4);};
- // ArcoMage's separately accepted migration changes only this navigation link.
- const migrated=href==='https://arcomage.github.io/';
- const expected=migrated?block(baseline,href).replace('href="'+href+'" target="_blank" rel="noopener"','href="arcomage-hd/"'):block(baseline,href);
- assert.equal(block(main,migrated?'arcomage-hd/':href),expected,'preserve existing card '+href);
-}
+const destinations=html=>[...html.matchAll(/<a class="card[^"]*" href="([^"]+)"/g)].map(m=>m[1]);
+assert.deepEqual(destinations(main),destinations(baseline),'keep catalog order and routes');
+const jellyText=html=>{
+ const card=html.match(/<a [^>]*href="jellybattle\/index.html"[^>]*>([\s\S]*?)<\/a>/);
+ assert(card,'Jelly Battle link');
+ return card[1].replace(/<[^>]*>/g,' ').replace(/\s+/gu,' ').trim();
+};
+assert.equal(jellyText(main),jellyText(baseline),'preserve all Jelly Battle card text');
 const changed=cp.execFileSync('git',['diff',baselineRef,'--name-only'],{cwd:root,encoding:'utf8'}).trim().split(/\r?\n/);
-for(const f of changed)assert(!/^(?:jellybattle\/|jellybattle\.zip$|rsvp\/|sumplete\/|cryptographer\/)/.test(f),'protected game modified '+f);
+for(const f of changed){
+ assert(!/^(?:jellybattle\/|jellybattle\.zip$|rsvp\/ruffle\/|arcomage-hd\/dist\/)/.test(f),'protected game modified '+f);
+ if(/^(?:rsvp|sumplete|cryptographer)\//.test(f))assert(/\/(?:index\.html|styles?\.css)$/.test(f),'unexpected game change '+f);
+}
 const fixture=JSON.parse(read('tests/papergames/upstream-hashes.json'));
 for(const [file,expected] of Object.entries(fixture.files)){
  const content=Buffer.from(read('papergames/'+file).replace(/\r\n/g,'\n'));

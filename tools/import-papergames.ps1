@@ -66,11 +66,6 @@ foreach ($game in $games) {
     $html = $html.Replace('href="about.html" class="app-title-author app-title-author-link">by Christopher Müller</a>', 'href="credits.html" class="app-title-author app-title-author-link papergames-credit">PaperGames · Christopher Müller</a>')
     $html = $html.Replace('href="credits.html" class="app-title-author app-title-author-link papergames-credit">PaperGames · Christopher Müller</a>', 'href="credits.html" class="app-title-author app-title-author-link papergames-credit">Christopher Müller</a>')
     $html = [regex]::Replace($html, '(?is)<script>try\{if\(\(\(\s*/\[\?&\]lang=.*?</script>', '<script>try{var m=/[?&]lang=([a-z]{2})/.exec(location.search);var l=(m&&m[1])||localStorage.getItem("einkchess_lang")||"ru";if(l!=="en"){document.documentElement.classList.add("i18n-pending");setTimeout(function(){document.documentElement.classList.remove("i18n-pending")},4000)}}catch(e){}</script>')
-    $nav = '<nav class="site-nav">' + [Environment]::NewLine +
-      '    <a href="index.html" class="site-nav-link">Игротека</a>' + [Environment]::NewLine +
-      "    <a href=`"$($game)-rules.html`" class=`"site-nav-link`">Правила</a>" + [Environment]::NewLine +
-      '  </nav>'
-    $html = [regex]::Replace($html, '(?s)<nav class="site-nav">.*?</nav>', $nav)
     $html = [regex]::Replace($html, '(?s)<footer class="site-footer">.*?</footer>', '<footer class="site-footer papergames-footer"><a class="library-back" href="index.html">В Игротеку</a><div class="papergames-credit">© 2025 <a href="https://github.com/YourChaosChris">Christopher Müller</a> · <a href="https://github.com/YourChaosChris/PaperGames">исходный проект</a> · <a href="credits.html">автор и лицензии</a></div><div class="library-offline"><button type="button" id="library-offline-save">Сохранить для игры без интернета</button><p id="library-offline-status" data-state="idle" role="status" aria-live="polite">Офлайн-копия не проверена.</p><small>Сохраняются только семь новых игр. Добавьте Игротеку на главный экран, чтобы открыть их без сети.</small></div></footer>')
     $html = [regex]::Replace($html, '(?m)^<script src="(?:force-update|offline-status|sw-register|update-banner|game-switcher)\.js"></script>\r?\n?', '')
     $footerScript = "<script src=`"sw-register.js`"></script>`n<script src=`"../library/force-update.js`"></script>`n<script src=`"../library/offline.js`"></script>`n"
@@ -144,21 +139,5 @@ $provenance = @{
 } | ConvertTo-Json -Depth 8
 Set-Content -LiteralPath (Join-Path $target 'UPSTREAM.json') -Value $provenance -Encoding utf8
 
-# Generate the offline catalog from the root catalog so its cards and order stay aligned.
-$catalog = Get-Content -LiteralPath (Join-Path $repo 'index.html') -Raw
-$catalog = [regex]::Replace($catalog, '(?im)^\s*<link rel="preconnect"[^>]*>\s*', '')
-$catalog = [regex]::Replace($catalog, '(?im)^\s*<link href="https://fonts\.googleapis\.com[^"]*" rel="stylesheet">\s*', '')
-$catalog = $catalog.Replace('href="library/catalog.css"', 'href="../library/catalog.css"')
-$catalog = $catalog.Replace('href="papergames/manifest.json"', 'href="manifest.json"')
-$catalog = $catalog.Replace('href="papergames/credits.html"', 'href="credits.html"')
-foreach ($game in $games) { $catalog = $catalog.Replace("href=`"papergames/$game.html`"", "href=`"$game.html`"") }
-$catalog = $catalog.Replace('href="cryptographer/index.html"', 'href="../cryptographer/index.html"')
-$catalog = $catalog.Replace('href="rsvp/index.html"', 'href="../rsvp/index.html"')
-$catalog = $catalog.Replace('href="jellybattle/index.html"', 'href="../jellybattle/index.html"')
-$catalog = $catalog.Replace('href="sumplete/index.html"', 'href="../sumplete/index.html"')
-$catalog = $catalog.Replace('src="papergames/sw-register.js"', 'src="sw-register.js"')
-$catalog = $catalog.Replace('src="library/force-update.js"', 'src="../library/force-update.js"')
-$catalog = $catalog.Replace('src="library/offline.js"', 'src="../library/offline.js"')
-Set-Content -LiteralPath (Join-Path $target 'index.html') -Value $catalog -NoNewline -Encoding utf8
-
+& (Join-Path $PSScriptRoot 'sync-catalog.ps1')
 Write-Output "Imported seven PaperGames modules from $commit into papergames/."

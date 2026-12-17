@@ -88,6 +88,8 @@ async function assertSkyscrapersCluesReadable(page) {
  for(const clue of clues){const a=lum(clue.color),b=lum(clue.background);assert((Math.max(a,b)+.05)/(Math.min(a,b)+.05)>=4.5,'readable monochrome clue '+JSON.stringify(clue));}
 }
 async function ready(page) {
+ const closed=page.locator('header details:not([open]) summary');
+ if(await closed.count()) await closed.click();
  const btn=page.locator('#library-offline-save');
  if(await btn.isVisible() && await btn.isEnabled()) await btn.click();
  await page.waitForFunction(()=>document.querySelector('#library-offline-status')?.dataset.state==='ready',null,{timeout:120000});
@@ -128,7 +130,7 @@ async function run(engine,base) {
    await action(page,slug);const persisted=await save(page,slug);await page.reload();await page.locator('#board-container').waitFor({state:'visible'});
    assert.deepEqual(await save(page,slug),persisted,'reload restores exact game');
    await assertNoOverflow(page);await page.screenshot({path:path.join(evidence,engine+'-'+slug+'-tablet.png'),fullPage:true});
-   const rules=page.locator('a[href*="'+slug+'-rules.html"]').first();assert(await rules.count(),'reachable rules link');
+   const rules=page.locator('nav a[href="'+slug+'-rules.html"]');assert(await rules.isVisible(),'reachable rules link');
    const rulesUrl=new URL(await rules.getAttribute('href'),page.url()).href;await page.goto(rulesUrl);await assertRU(page);
    assert(await page.locator('a.library-back').isVisible());assert.match(await page.locator('main').innerText(),/[А-Яа-яЁё]{4}/,'rules content itself translated');
    assert.deepEqual(errors,[]);assert.deepEqual(external,[],'no external runtime requests');assert.deepEqual(missing,[],'no missing local assets');
@@ -174,7 +176,7 @@ async function run(engine,base) {
    else await context.setOffline(true);
    const negative=await context.newPage();await assert.rejects(()=>negative.goto(base+'/__network-negative-control__',{timeout:5000}));await negative.close();
    for(const slug of slugs){const response=await page.goto(base+'/papergames/'+slug+'.html');assert(response.fromServiceWorker(),'document actually supplied by service worker');await assertRU(page);await start(page,slug);await action(page,slug);const s=await save(page,slug);await page.reload();await page.locator('#board-container').waitFor({state:'visible'});assert.deepEqual(await save(page,slug),s);
-    const rules=page.locator('a[href*="'+slug+'-rules.html"]').first();await rules.click();await assertRU(page);assert(await page.locator('main .rule-list').count(),'real offline rules loaded');assert.match(await page.locator('main').innerText(),/[А-Яа-яЁё]{4}/);await page.locator('a.library-back').first().click();assert.equal(new URL(page.url()).pathname,'/papergames/index.html');}
+    const rules=page.locator('nav a[href="'+slug+'-rules.html"]');await rules.click();await assertRU(page);assert(await page.locator('main .rule-list').count(),'real offline rules loaded');assert.match(await page.locator('main').innerText(),/[А-Яа-яЁё]{4}/);await page.locator('a.library-back').first().click();assert.equal(new URL(page.url()).pathname,'/papergames/index.html');assert.equal(new URL(page.url()).hash,'#'+slug);}
    assert.deepEqual(errors,[]);await page.close();const again=await context.newPage();await again.goto(base+'/papergames/index.html');assert.equal(await again.locator('a.card').count(),12);
   }finally{await context.close();if(stopped&&!server.listening)await new Promise(resolve=>server.listen(port,'127.0.0.1',resolve));}
  });
@@ -182,7 +184,7 @@ async function run(engine,base) {
  await check(engine+' failed initial precache never claims ready and recovers on retry',async()=>{
   const context=await browser.newContext();failedAsset=true;
   try{
-   const {page}=await open(context,base+'/papergames/index.html');await page.locator('#library-offline-save').click();
+   const {page}=await open(context,base+'/papergames/index.html');await page.locator('header summary').click();await page.locator('#library-offline-save').click();
    await page.waitForFunction(()=>document.querySelector('#library-offline-status')?.dataset.state==='error',null,{timeout:60000});
    assert.notEqual(await page.locator('#library-offline-status').getAttribute('data-state'),'ready');failedAsset=false;await ready(page);
   }finally{failedAsset=false;await context.close();}

@@ -1,6 +1,6 @@
 (function (global) {
   "use strict";
-  const CACHE_NAME = 'papergames-mirror-20261031-v2';
+  const CACHE_NAME = 'papergames-mirror-20261217-v3';
   const EXPECTED = [
     '/papergames/index.html','/papergames/credits.html','/papergames/manifest.json','/papergames/sw.js','/papergames/sw-register.js',
     '/papergames/sudoku.html','/papergames/sudoku-rules.html','/papergames/nonogram.html','/papergames/nonogram-rules.html',
@@ -27,14 +27,18 @@
     const keys = await caches.keys();
     if (!keys.includes(CACHE_NAME)) return false;
     const cache = await caches.open(CACHE_NAME);
-    for (const url of EXPECTED) if (!await cache.match(url, {ignoreSearch: true})) return false;
-    return true;
+    // Read the manifest once. Loading each response can outlive a short visit
+    // to the catalog or a rules page, especially during offline navigation.
+    const stored = new Set((await cache.keys()).map(request => request.url));
+    return EXPECTED.every(url => stored.has(new URL(url, location.origin).href));
   }
 
   async function renderStatus(status, button) {
     if (!status) return;
     try {
-      if (await isReady()) {
+      const ready = await isReady();
+      if (button && button.disabled) return;
+      if (ready) {
         status.dataset.state = 'ready';
         status.textContent = 'Семь игр, правила и каталог уже сохранены. Их можно открыть из Игротеки без сети.';
       } else if (!('serviceWorker' in navigator) || !('caches' in global)) {
