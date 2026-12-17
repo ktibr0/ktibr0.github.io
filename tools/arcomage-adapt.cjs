@@ -90,7 +90,7 @@ function rewriteTextAssets(rows) {
   if (updated.includes('https://arcomage.github.io/')) {
     throw new Error('An upstream origin remains in the HTML document metadata.');
   }
-  fs.writeFileSync(path.join(GAME, 'index.html'), updated, 'utf8');
+  fs.writeFileSync(path.join(GAME, 'index.html'), addNavigation(updated), 'utf8');
 
   const mainScript = 'assets/index-KFx7dIeg.js';
   rewriteUtf8File(mainScript, (text) => {
@@ -131,7 +131,15 @@ function rewriteTextAssets(rows) {
     const helper = 'return"/"+e';
     const count = updated.split(helper).length - 1;
     if (count !== 1) throw new Error(`Expected one Vite preload root helper, found ${count}.`);
-    return updated.replace(helper, `return"${BASE}"+e`);
+    const viewport = 'height:window.innerHeight,narrowMobile:window.innerHeight<=499';
+    const resize = 'window.addEventListener("resize",e),window.addEventListener("orientationchange",e),e(),()=>{';
+    if (updated.split(viewport).length !== 3 || updated.split(resize).length !== 2) {
+      throw new Error('Expected pinned viewport measurement and resize handler.');
+    }
+    return updated.replace(helper, `return"${BASE}"+e`)
+      .replaceAll(viewport, 'height:document.getElementById("root").clientHeight,narrowMobile:document.getElementById("root").clientHeight<=499')
+      .replace(resize, 'window.addEventListener("resize",e),window.addEventListener("orientationchange",e),e(),()=>{observer.disconnect();')
+      .replace('const e=()=>{s({width:window.innerWidth', 'const observer=new ResizeObserver(()=>e());observer.observe(document.getElementById("root"));const e=()=>{s({width:window.innerWidth');
   });
 
   fs.writeFileSync(path.join(GAME, 'registerSW.js'),
@@ -141,6 +149,59 @@ function rewriteTextAssets(rows) {
     `      .catch((error) => console.error('ArcoMage service worker registration failed:', error));\n` +
     `  });\n` +
     `}\n`, 'utf8');
+}
+
+function addNavigation(html) {
+  const styles = `<style>
+body { display: flex; flex-direction: column; }
+#root { flex: 1 1 0; min-height: 0; position: relative; }
+#root > ._main_1abw6_1 { width: 100%; height: 100%; }
+#arcomage-shell { flex: none; background: #192522; color: #fff; font: 16px/1.4 system-ui, sans-serif; }
+#arcomage-shell nav { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; padding: 0 12px; }
+#arcomage-shell a, #arcomage-shell button { display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; color: inherit; font: inherit; font-weight: 600; cursor: pointer; border-radius: 10px; }
+#arcomage-shell nav > *:hover { background: #30453f; }
+#arcomage-shell form button { background: #243932; color: white; padding-inline: 20px; }
+#arcomage-shell :focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+#arcomage-status:not(:empty) { padding: 0 12px .5em; }
+#arcomage-rules { position: fixed; inset: 0; margin: auto; width: min(36rem, calc(100% - 24px)); max-height: calc(100% - 24px); padding: 1rem; overflow: auto; border: 1px solid #736849; border-radius: 8px; background: #fcf8ed; color: #192522; }
+#arcomage-rules::backdrop { background: #111a; }
+#arcomage-rules h2 { font-size: 1.25em; font-weight: 700; }
+#arcomage-rules p { margin: .55em 0; }
+</style>`;
+  const navigation = `<div id="arcomage-shell" lang="ru" dir="ltr">
+  <nav aria-label="Игротека">
+    <a id="arcomage-back" href="../#arcomage-hd" tabindex="0">← В Игротеку</a>
+    <button id="arcomage-rules-open" type="button" aria-haspopup="dialog">Правила</button>
+  </nav>
+  <p id="arcomage-status" role="status"></p>
+  <dialog id="arcomage-rules" aria-labelledby="arcomage-rules-title">
+    <h2 id="arcomage-rules-title">Правила ArcoMage HD</h2>
+    <p>Побеждает тот, кто первым достроит свою башню, разрушит башню соперника или накопит нужное количество одного ресурса. Цели указаны в настройках партии.</p>
+    <p>В свой ход сыграйте карту, на которую хватает ресурсов, или сбросьте карту. Стена защищает башню. Каждый ход вы получаете кирпичи, самоцветы и новобранцев.</p>
+    <p>Коснитесь карты, чтобы сыграть её. Для сброса удерживайте карту или нажмите её правой кнопкой мыши.</p>
+    <form method="dialog"><button type="submit" autofocus>Закрыть</button></form>
+  </dialog>
+</div>
+<script>
+  const backLink = document.getElementById('arcomage-back');
+  const navigationStatus = document.getElementById('arcomage-status');
+  document.getElementById('arcomage-rules-open').addEventListener('click', () => {
+    document.getElementById('arcomage-rules').showModal();
+  });
+  backLink.addEventListener('click', async (event) => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    navigationStatus.textContent = '';
+    try {
+      const response = await fetch(backLink.href, { method: 'HEAD', cache: 'no-store', signal: AbortSignal.timeout(4000) });
+      if (!response.ok) throw new Error('Catalog unavailable');
+      location.assign(backLink.href);
+    } catch {
+      navigationStatus.textContent = 'Игротека недоступна без связи с сайтом. Вы можете продолжить игру.';
+    }
+  });
+</script>`;
+  return html.replace('</head>', `${styles}</head>`).replace('<div id="root">', `${navigation}<div id="root">`);
 }
 
 function buildWorker(runtimeRows) {

@@ -894,8 +894,8 @@
   "adaptation": {
     "basePath": "/arcomage-hd/",
     "outputFileCount": 220,
-    "outputTreeSha256": "5f80a69b6489581c2c48e3711deb1cfaf7cd0ed88355b98ab50d64f1bbe6a5ae",
-    "serviceWorkerCache": "gamecenter-arcomage-17b9f1baf966b622495f",
+    "outputTreeSha256": "ba066fdf538c6c020bf0bd831b0c4805ec913a380c9a4d20c43e51bc15211e27",
+    "serviceWorkerCache": "gamecenter-arcomage-4fcea58b6957123976be",
     "precacheEntryCount": 220,
     "outputFiles": [
       {
@@ -1610,8 +1610,8 @@
       },
       {
         "path": "assets/index-KFx7dIeg.js",
-        "sha256": "eedd508b97268f3b96a75bcc569b9d6c0424c1d44dd4489dcd8f8b2639586885",
-        "publishedSha256": "0fee545ecb52571e7ce249b4754df9de85daeba22d077398fcd9cd52defd873c"
+        "sha256": "4dc92179a68aa942463e10f8338cb396903755f1caf4e13774dc2d1ba0328193",
+        "publishedSha256": "1c0c96bae83ad5225adb9cb08e4fffffe5c27c7b8bcf7c9273fdc519197028b7"
       },
       {
         "path": "assets/it-B57qKxfh.js",
@@ -1955,8 +1955,8 @@
       },
       {
         "path": "index.html",
-        "sha256": "2ffbe0d54e6eb669c6b98d6642c7c24ade8862d13fb7d218b16f0757f2b0d7af",
-        "publishedSha256": "2ffbe0d54e6eb669c6b98d6642c7c24ade8862d13fb7d218b16f0757f2b0d7af"
+        "sha256": "4e5e647b65a93337a94a2b1f152c024e108d4f4a20df087579135177d3999d10",
+        "publishedSha256": "4e5e647b65a93337a94a2b1f152c024e108d4f4a20df087579135177d3999d10"
       },
       {
         "path": "LICENSES.txt",
@@ -1985,8 +1985,8 @@
       },
       {
         "path": "sw.js",
-        "sha256": "60b2a19932a543c451a075a57b8490c1c8b062c21eb7cc6aa3a1a94b882fcdab",
-        "publishedSha256": "60b2a19932a543c451a075a57b8490c1c8b062c21eb7cc6aa3a1a94b882fcdab"
+        "sha256": "56aa9105db64510473c64195418c38ed39440fa64813f683d01ade8568e40247",
+        "publishedSha256": "56aa9105db64510473c64195418c38ed39440fa64813f683d01ade8568e40247"
       },
       {
         "path": "workbox-aad92624.js",

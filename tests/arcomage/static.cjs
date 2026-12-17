@@ -19,6 +19,16 @@ for(const row of manifest.source.inputFiles) {
   let text=expected.toString().replaceAll('/assets/','/arcomage-hd/assets/');
   if(row.path==='assets/index-KFx7dIeg.js'){
    text=text.replace('return"/"+e','return"/arcomage-hd/"+e');
+   // The game measures its own play area, excluding the new navigation bar.
+   const height='height:window.innerHeight,narrowMobile:window.innerHeight<=499';
+   const resize='window.addEventListener("resize",e),window.addEventListener("orientationchange",e),e(),()=>{';
+   const measure='const e=()=>{s({width:window.innerWidth';
+   assert.equal(text.split(height).length,3);
+   assert.equal(text.split(resize).length,2);
+   assert.equal(text.split(measure).length,2);
+   text=text.replaceAll(height,'height:document.getElementById("root").clientHeight,narrowMobile:document.getElementById("root").clientHeight<=499')
+            .replace(resize,resize+'observer.disconnect();')
+            .replace(measure,'const observer=new ResizeObserver(()=>e());observer.observe(document.getElementById("root"));'+measure);
    // Explicitly reviewed audio-only startup guards. No game rules changed.
    const guards=[
     ['const _i=new(window.AudioContext||window.webkitAudioContext)','const _i=(()=>{const Context=window.AudioContext||window.webkitAudioContext;try{return Context?new Context:null}catch{return null}})()'],
